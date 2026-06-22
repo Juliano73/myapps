@@ -2,27 +2,30 @@
 //  Theme.swift
 //  Nai Growth
 //
-//  Paleta e estilos visuais inspirados na identidade da NAI
-//  (verde de sustentabilidade / ESG / GRC).
+//  Paleta e estilos visuais extraídos do app Nai Growth (Android v2.3.0):
+//  azul institucional #005092 / #023c69 e as cores das barras do logo
+//  (vermelho, âmbar e azul).
 //
 
 import SwiftUI
 
 enum Theme {
-    /// Verde principal da marca NAI.
-    static let brand = Color("BrandGreen")
+    /// Azul principal da marca NAI Growth — #005092.
+    static let brand = Color("BrandBlue")
 
-    /// Verde escuro para cabeçalhos e ênfase.
-    static let brandDark = Color(red: 0.09, green: 0.36, blue: 0.20)
+    /// Azul escuro para cabeçalhos e ênfase — #023c69.
+    static let brandDark = Color(red: 0.008, green: 0.235, blue: 0.412)
 
-    /// Tom de apoio (turquesa) para variação de gráficos.
-    static let teal = Color(red: 0.10, green: 0.55, blue: 0.52)
+    /// Cores das barras do logo (gráfico de crescimento).
+    static let barRed   = Color(red: 0.85, green: 0.13, blue: 0.13)
+    static let barAmber = Color(red: 0.96, green: 0.66, blue: 0.18)
+    static let barBlue  = Color(red: 0.10, green: 0.20, blue: 0.85)
 
-    /// Âmbar para alertas / metas em atenção.
-    static let amber = Color(red: 0.92, green: 0.62, blue: 0.18)
+    /// Tom de apoio (azul claro) para variação de gráficos.
+    static let accentLight = Color(red: 0.16, green: 0.52, blue: 0.78)
 
     /// Vermelho suave para variações negativas.
-    static let danger = Color(red: 0.85, green: 0.27, blue: 0.27)
+    static let danger = barRed
 
     /// Fundo dos cartões.
     static let card = Color(.secondarySystemGroupedBackground)
@@ -36,8 +39,8 @@ enum Theme {
         )
     }
 
-    /// Paleta sequencial para séries de gráficos.
-    static let chartPalette: [Color] = [brand, teal, brandDark, amber]
+    /// Paleta sequencial para séries de gráficos (espelha as barras do logo).
+    static let chartPalette: [Color] = [brand, barBlue, barAmber, barRed]
 }
 
 // MARK: - Estilo de cartão reutilizável

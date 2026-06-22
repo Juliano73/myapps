@@ -15,7 +15,10 @@ struct RootTabView: View {
                 .tabItem { Label("Funil", systemImage: "line.3.horizontal.decrease.circle") }
 
             LeadsView()
-                .tabItem { Label("Leads", systemImage: "person.2") }
+                .tabItem { Label("Oportunidades", systemImage: "briefcase") }
+
+            ActivitiesView()
+                .tabItem { Label("Atividades", systemImage: "checklist") }
 
             GoalsView()
                 .tabItem { Label("Metas", systemImage: "target") }

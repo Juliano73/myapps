@@ -11,6 +11,7 @@ import Charts
 
 struct DashboardView: View {
     @EnvironmentObject private var store: GrowthStore
+    @State private var showingVoice = false
 
     private let columns = [GridItem(.flexible(), spacing: 14),
                            GridItem(.flexible(), spacing: 14)]
@@ -31,12 +32,12 @@ struct DashboardView: View {
                                 value: store.weightedPipeline.asCompactCurrency,
                                 delta: 0.09,
                                 systemImage: "chart.bar",
-                                tint: Theme.teal)
+                                tint: Theme.barBlue)
                         KPICard(title: "Taxa de conversão",
                                 value: "\(Int((store.conversionRate * 100).rounded()))%",
                                 delta: -0.04,
                                 systemImage: "arrow.triangle.swap",
-                                tint: Theme.amber)
+                                tint: Theme.barAmber)
                         KPICard(title: "Ticket médio",
                                 value: store.averageTicket.asCompactCurrency,
                                 delta: 0.12,
@@ -46,12 +47,24 @@ struct DashboardView: View {
 
                     revenueChart
                     pipelineSummary
+                    upcomingActivities
                 }
                 .padding()
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Nai Growth")
             .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingVoice = true
+                    } label: {
+                        Image(systemName: "mic.fill")
+                    }
+                    .accessibilityLabel("Comando de voz")
+                }
+            }
+            .sheet(isPresented: $showingVoice) { VoiceCommandSheet() }
         }
     }
 
@@ -99,7 +112,7 @@ struct DashboardView: View {
                         x: .value("Mês", point.month),
                         y: .value("Meta", point.target)
                     )
-                    .foregroundStyle(Theme.amber)
+                    .foregroundStyle(Theme.barAmber)
                     .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
                     .symbol(.circle)
                 }
@@ -118,7 +131,7 @@ struct DashboardView: View {
 
             HStack(spacing: 16) {
                 LegendDot(color: Theme.brand, label: "Fechado")
-                LegendDot(color: Theme.amber, label: "Meta")
+                LegendDot(color: Theme.barAmber, label: "Meta")
             }
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -143,6 +156,41 @@ struct DashboardView: View {
                     Text(total.asCompactCurrency)
                         .font(.subheadline.weight(.semibold))
                         .frame(width: 90, alignment: .trailing)
+                }
+            }
+        }
+        .cardStyle()
+    }
+}
+
+extension DashboardView {
+    // MARK: - Próximas atividades
+
+    private var upcomingActivities: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionHeader(title: "Próximas atividades")
+            let items = Array(store.upcomingActivities.prefix(4))
+            if items.isEmpty {
+                Text("Sem atividades pendentes")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                ForEach(items) { activity in
+                    HStack(spacing: 10) {
+                        Image(systemName: activity.kind.systemImage)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.brand)
+                            .frame(width: 28, height: 28)
+                            .background(Theme.brand.opacity(0.12))
+                            .clipShape(Circle())
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(activity.title).font(.subheadline)
+                            Text(activity.company).font(.caption2).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(activity.due, format: .dateTime.day().month())
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(activity.due < Date() ? Theme.danger : .secondary)
+                    }
                 }
             }
         }

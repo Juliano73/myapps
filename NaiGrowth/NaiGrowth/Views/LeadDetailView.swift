@@ -26,6 +26,12 @@ struct LeadDetailView: View {
                 .padding()
                 .cardStyle()
 
+                if current.phone != nil || current.address != nil || current.linkedin != nil {
+                    ContactActions(lead: current)
+                        .padding(.vertical, 4)
+                        .cardStyle()
+                }
+
                 infoCard
                 forecastCard
 

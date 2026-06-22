@@ -15,6 +15,7 @@ final class GrowthStore: ObservableObject {
     @Published var leads: [Lead] = []
     @Published var revenue: [RevenuePoint] = []
     @Published var goals: [Goal] = []
+    @Published var activities: [Activity] = []
 
     init() {
         loadSampleData()
@@ -87,6 +88,16 @@ final class GrowthStore: ObservableObject {
         leads.insert(lead, at: 0)
     }
 
+    /// Próximas atividades pendentes, ordenadas por vencimento.
+    var upcomingActivities: [Activity] {
+        activities.filter { !$0.done }.sorted { $0.due < $1.due }
+    }
+
+    func toggle(_ activity: Activity) {
+        guard let idx = activities.firstIndex(where: { $0.id == activity.id }) else { return }
+        activities[idx].done.toggle()
+    }
+
     func advance(_ lead: Lead) {
         guard let idx = leads.firstIndex(where: { $0.id == lead.id }) else { return }
         let nextOrder = leads[idx].stage.order + 1
@@ -109,13 +120,19 @@ final class GrowthStore: ObservableObject {
         leads = [
             Lead(company: "São Martinho", contact: "Diretoria de Operações", segment: .iot,
                  source: .indicacao, stage: .negociacao, value: 1_250_000, probability: 70,
-                 owner: "Juliano", createdAt: daysAgo(42), nextActionAt: daysAhead(3)),
+                 owner: "Juliano", createdAt: daysAgo(42), nextActionAt: daysAhead(3),
+                 phone: "+5516999990001", address: "Pradópolis, SP",
+                 linkedin: "https://www.linkedin.com/company/sao-martinho"),
             Lead(company: "Raízen", contact: "Time de Pricing", segment: .iot,
                  source: .outbound, stage: .proposta, value: 980_000, probability: 55,
-                 owner: "Yasmim", createdAt: daysAgo(30), nextActionAt: daysAhead(5)),
+                 owner: "Yasmim", createdAt: daysAgo(30), nextActionAt: daysAhead(5),
+                 phone: "+5511999990002", address: "São Paulo, SP",
+                 linkedin: "https://www.linkedin.com/company/raizen"),
             Lead(company: "BASF", contact: "Sustentabilidade", segment: .esg,
                  source: .eventos, stage: .qualificacao, value: 640_000, probability: 35,
-                 owner: "Gerson", createdAt: daysAgo(18), nextActionAt: daysAhead(2)),
+                 owner: "Gerson", createdAt: daysAgo(18), nextActionAt: daysAhead(2),
+                 phone: "+5511999990003", address: "São Bernardo do Campo, SP",
+                 linkedin: "https://www.linkedin.com/company/basf"),
             Lead(company: "Simbiose Ambiental", contact: "Parceria estratégica", segment: .esg,
                  source: .parceria, stage: .negociacao, value: 720_000, probability: 65,
                  owner: "Juliano", createdAt: daysAgo(55), nextActionAt: daysAhead(7)),
@@ -149,6 +166,19 @@ final class GrowthStore: ObservableObject {
             RevenuePoint(month: "Abr", closed: 520_000, target: 450_000),
             RevenuePoint(month: "Mai", closed: 610_000, target: 500_000),
             RevenuePoint(month: "Jun", closed: 470_000, target: 500_000),
+        ]
+
+        activities = [
+            Activity(title: "Apresentar proposta comercial", kind: .reuniao,
+                     company: "São Martinho", due: daysAhead(1)),
+            Activity(title: "Ligar para alinhar pricing", kind: .ligacao,
+                     company: "Raízen", due: daysAhead(2)),
+            Activity(title: "Enviar datasheet técnico", kind: .email,
+                     company: "BASF", due: daysAhead(2)),
+            Activity(title: "Visita técnica de escopo", kind: .visita,
+                     company: "Simbiose Ambiental", due: daysAhead(4)),
+            Activity(title: "Follow-up pós-reunião", kind: .followup,
+                     company: "CVC", due: daysAgo(1)),
         ]
 
         goals = [

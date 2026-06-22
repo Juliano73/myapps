@@ -44,7 +44,7 @@ struct LeadsView: View {
                     }
                 }
             }
-            .navigationTitle("Leads")
+            .navigationTitle("Oportunidades")
             .searchable(text: $search, prompt: "Buscar empresa, contato ou responsável")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

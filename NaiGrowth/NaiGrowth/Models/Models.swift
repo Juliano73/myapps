@@ -34,10 +34,10 @@ enum PipelineStage: String, CaseIterable, Identifiable, Codable {
 
     var color: Color {
         switch self {
-        case .prospeccao:   return Theme.teal
+        case .prospeccao:   return Theme.accentLight
         case .qualificacao: return Theme.brand
         case .proposta:     return Theme.brandDark
-        case .negociacao:   return Theme.amber
+        case .negociacao:   return Theme.barAmber
         case .fechamento:   return .green
         }
     }
@@ -80,9 +80,43 @@ struct Lead: Identifiable, Codable, Hashable {
     var owner: String          // responsável comercial
     var createdAt: Date
     var nextActionAt: Date?
+    var phone: String? = nil       // telefone/WhatsApp (formato E.164: +55...)
+    var address: String? = nil     // endereço para rota (Maps/Waze)
+    var linkedin: String? = nil    // URL do perfil/empresa no LinkedIn
 
     /// Valor ponderado pela probabilidade — usado para forecast.
     var weightedValue: Double { value * Double(probability) / 100.0 }
+}
+
+// MARK: - Atividade comercial (tarefas/agenda ligadas a oportunidades)
+
+enum ActivityKind: String, CaseIterable, Identifiable, Codable {
+    case ligacao   = "Ligação"
+    case reuniao   = "Reunião"
+    case email     = "E-mail"
+    case visita    = "Visita"
+    case followup  = "Follow-up"
+
+    var id: String { rawValue }
+
+    var systemImage: String {
+        switch self {
+        case .ligacao:  return "phone"
+        case .reuniao:  return "person.2"
+        case .email:    return "envelope"
+        case .visita:   return "mappin.and.ellipse"
+        case .followup: return "arrow.uturn.right"
+        }
+    }
+}
+
+struct Activity: Identifiable, Codable, Hashable {
+    var id: UUID = UUID()
+    var title: String
+    var kind: ActivityKind
+    var company: String        // oportunidade relacionada
+    var due: Date
+    var done: Bool = false
 }
 
 // MARK: - Ponto de receita mensal (para gráficos)
